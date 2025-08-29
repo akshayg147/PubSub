@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  pubsub:
+    build: .
+    container_name: pubsub-server
+    ports:
+      - "8080:8080"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - pubsub-network
+
+networks:
+  pubsub-network:
+    driver: bridge
+
+volumes:
+  logs:
+
